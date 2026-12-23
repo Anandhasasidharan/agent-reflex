@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, Text
-from sqlalchemy.orm import DeclarativeBase, relationship
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 class Base(DeclarativeBase):
@@ -19,11 +19,11 @@ class SessionRecord(Base):
     task_description = Column(Text, default="")
     success = Column(Integer, default=0)
     reliability_score = Column(Float, default=0.0)
-    failure_type = Column(String(100), nullable=True)
+    failure_type: Mapped[str | None] = mapped_column(String(100), nullable=True)
     cause_node_id = Column(String(255), nullable=True)
     causal_responsibility_score = Column(Float, default=0.0)
     evidence_json = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime | None] = mapped_column(DateTime, default=datetime.utcnow, nullable=True)
 
     steps = relationship("TraceStepRecord", back_populates="session", cascade="all, delete-orphan")
     edges = relationship("GraphEdgeRecord", back_populates="session", cascade="all, delete-orphan")
@@ -67,9 +67,9 @@ class RecoveryLogRecord(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     session_id = Column(String(255), nullable=False)
     agent_id = Column(String(255), default="")
-    playbook_name = Column(String(255), nullable=False)
-    selector = Column(String(50), default="adaptive")
-    success = Column(Integer, default=0)
+    playbook_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    selector: Mapped[str | None] = mapped_column(String(50), default="adaptive", nullable=True)
+    success: Mapped[int | None] = mapped_column(Integer, default=0, nullable=True)
     partial = Column(Integer, default=0)
     recovery_time_ms = Column(Float, default=0.0)
     created_at = Column(DateTime, default=datetime.utcnow)
