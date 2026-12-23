@@ -4,6 +4,16 @@ A multi-agent reliability platform that reconstructs agent execution as a hierar
 
 **Build time:** 10 weeks · **Difficulty:** Research-adjacent · **GPU required:** No · **LLM:** model-agnostic (any OpenAI-compatible API — DeepSeek by default, OpenAI, Ollama, vLLM, OpenRouter)
 
+## OWASP Top 10 for Agentic Applications (2026)
+
+This project addresses selected risks from the [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/). The mapping describes scoped controls and assessment capabilities, not OWASP certification or complete prevention.
+
+| OWASP risk | Coverage type | Project capability and evidence |
+| --- | --- | --- |
+| [ASI08: Cascading Failures](https://genai.owasp.org/agentic-applications-2026/asi08-cascading-failures/) | Recovery / observability | Reconstructs step dependencies, estimates a contributing failure step, selects recovery playbooks and supports escalation when attribution is uncertain. [Causal graph tests](tests/test_causal_graph.py) · [Recovery tests](tests/test_recovery.py) · [Attribution tests](tests/test_attribution.py). |
+
+**Scope and limitations:** Attribution and recovery selection are experimental; the reported synthetic comparison has mixed results, and the oracle does not beat the naive baseline overall. Playbooks support recovery decisions rather than guaranteeing containment of arbitrary failures.
+
 ## Architecture
 
 ```
