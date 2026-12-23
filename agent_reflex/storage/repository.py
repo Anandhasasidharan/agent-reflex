@@ -4,7 +4,7 @@ import json
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 
-from sqlalchemy import create_engine, func, text
+from sqlalchemy import create_engine, func, make_url, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from agent_reflex.common.config import Settings
@@ -29,7 +29,12 @@ from .models import (
 class PostgresRepository:
     def __init__(self, settings: Settings | None = None) -> None:
         self._settings = settings or Settings()
-        self._engine = create_engine(self._settings.db_url, pool_pre_ping=True)
+        url = make_url(self._settings.db_url)
+        # The default PostgreSQL DBAPI changed in SQLAlchemy 2.1. Keep plain
+        # postgresql:// URLs compatible with the declared psycopg2 dependency.
+        if url.drivername == "postgresql":
+            url = url.set(drivername="postgresql+psycopg2")
+        self._engine = create_engine(url, pool_pre_ping=True)
         self._SessionLocal = sessionmaker(bind=self._engine)
 
     def init_db(self) -> None:
@@ -190,7 +195,7 @@ class PostgresRepository:
                 .group_by(SessionRecord.failure_type)
                 .all()
             )
-            return {r[0]: int(r[1]) for r in results}
+            return {r[0]: int(r[1]) for r in results if r[0] is not None}
 
     # ------------------------------------------------------------------
     # Session browsing (dashboard / frontend)
